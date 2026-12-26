@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Câmera VR Oficial (WebXR / Cardboard)</title>
+  <!-- Biblioteca oficial aberta usada para WebVR / Google Cardboard -->
+  <script src="https://aframe.io"></script>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #000;
+    }
+    #aviso {
+      position: fixed;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.75);
+      color: #fff;
+      font-family: Arial, sans-serif;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      z-index: 9999;
+      text-align: center;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="aviso">Toque no ícone de <b>Óculos VR</b> no canto inferior direito para ativar o modo Cardboard</div>
+
+  <!-- Cena WebXR oficial (já traz o botão de Cardboard e correção de lentes) -->
+  <a-scene vr-mode-ui="enabled: true" device-orientation-permission-ui="enabled: true">
+    
+    <a-assets>
+      <video id="cameraStream" autoplay playsinline muted></video>
+    </a-assets>
+
+    <!-- Tela curva na frente dos olhos (igual ao cinema VR do YouTube) -->
+    <a-curvedimage 
+      src="#cameraStream" 
+      height="3.6" 
+      radius="5.5" 
+      theta-length="75" 
+      rotation="0 142.5 0" 
+      position="0 1.6 0">
+    </a-curvedimage>
+
+    <!-- Fundo preto ao redor para não cansar a vista -->
+    <a-sky color="#050505"></a-sky>
+
+    <!-- Câmera VR do usuário (mantém o horizonte fixo na sua frente) -->
+    <a-entity position="0 1.6 0">
+      <a-camera look-controls="enabled: false"></a-camera>
+    </a-entity>
+
+  </a-scene>
+
+  <script>
+    const video = document.getElementById('cameraStream');
+    const aviso = document.getElementById('aviso');
+
+    async function iniciarCameraWebXR() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+
+        video.srcObject = stream;
+        video.play();
+      } catch (erro) {
+        aviso.innerHTML = "Erro ao acessar câmera: verifique o HTTPS e as permissões.";
+      }
+    }
+
+    // Esconde o aviso quando entrar no modo VR
+    document.querySelector('a-scene').addEventListener('enter-vr', () => {
+      aviso.style.display = 'none';
+    });
+
+    document.querySelector('a-scene').addEventListener('exit-vr', () => {
+      aviso.style.display = 'block';
+    });
+
+    iniciarCameraWebXR();
+  </script>
+
+</body>
+</html>
